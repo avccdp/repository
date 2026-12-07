@@ -38,4 +38,4 @@ The [repository](./repository) folder contains all data instances used in this r
 - Regarding the file format, online instances follow the same structure as offline instances, with one addition: the "StringID" field includes a new node identifier "S" to represent public parking spots.
 
 ## Algorithm
-We developed a branch-and-price framework equipped with a customized re-labeling algorithm. The corresponding core code scripts are provided in the [src](./repository/src) folder.
+We developed a branch-and-price framework equipped with a customized re-labeling algorithm. The corresponding core code are provided in the [src](./repository/src) folder.

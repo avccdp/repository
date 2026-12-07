@@ -1,22 +1,8 @@
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 
 public class InitialSolution {
     ArrayList<scheme> initScheme;
-
-    public InitialSolution(Instance it) {
-        this.initScheme = new ArrayList<scheme>();
-        for (int i = 1; i < it.numN-1; i++) {
-            scheme initscheme = new scheme();
-            route initR = new route();
-            initR.addcity(0,it);
-            initR.addcity(i,it);
-            initR.addcity(it.numN-1,it);
-            initscheme.setR(initR);
-            this.initScheme.add(initscheme);
-        }
-    }
 
     public InitialSolution(Instance it){
         this.initScheme = new ArrayList<scheme>();
@@ -24,8 +10,10 @@ public class InitialSolution {
         for (int i = 1; i < it.numN-1; i++) {
             unUseV.add(i);
         }
-        int k = 0;
-        while(k < it.K && !unUseV.isEmpty()){
+
+        int terminal = it.numN - 1;
+        while (this.initScheme.size() < it.K && !unUseV.isEmpty()) {
+
             scheme initS = new scheme();
             route initR = new route();
             int lastV = 0;
@@ -36,31 +24,40 @@ public class InitialSolution {
             for (Integer i : unUseV) {
                 KunUseV.add(i);
             }
-            while ((lastT + it.T[lastV][it.numN-1] <= it.Tmax) && lastQ<=it.W && !KunUseV.isEmpty()) {
+
+            while (!KunUseV.isEmpty()) {
                 ArrayList<Double> wCoef = new ArrayList<>();
+
                 for (Integer v : KunUseV) {
                     wCoef.add(it.P[v] / (it.T[lastV][v] + it.T[v][it.numN-1] - it.T[lastV][it.numN-1]));
                 }
+
                 double maxW = Collections.max(wCoef);
                 int maxVid = wCoef.indexOf(maxW);
                 int maxV = KunUseV.get(maxVid);
-                if ((lastT + it.T[lastV][maxV] + it.T[maxV][it.numN-1] <= it.Tmax) && (lastQ+it.q[maxV] < it.W) && (it.P[maxV] - it.d[maxV]*(lastT + it.T[lastV][maxV]) > 0)) {
-                    initR.addcity(maxV,it);
-                    lastT = lastT + it.T[lastV][maxV];
+
+                double travel = it.T[lastV][maxV];
+                double arrival = lastT + travel;
+                double returnTravel = it.T[maxV][terminal];
+                if (travel < it.M && returnTravel < it.M && arrival + returnTravel <= it.Tmax
+                        && lastQ + it.q[maxV] <= it.W && it.P[maxV] - it.d[maxV] * arrival > 0) {
+                    addStop(initR, maxV, arrival);
+                    lastT = arrival;
                     lastV = maxV;
-                    lastQ = lastQ+it.q[maxV];
-                    KunUseV.remove(maxVid);
+                    lastQ += it.q[maxV];
                     unUseV.remove((Integer) maxV);
-                } else {
-                    KunUseV.remove(maxVid);
                 }
+                KunUseV.remove(maxVid);
             }
-            initR.addcity(it.numN-1,it);
-            initS.setR(initR);
+            if (lastV == 0) {
+                break;
+            }
+            addStop(initR, terminal, lastT + it.T[lastV][terminal]);
             initR.setRQ(lastQ);
+            initS.setR(initR);
             initS.setQ(lastQ);
             this.initScheme.add(initS);
-            k += 1;
+            initS.r.getProfit(it);
         }
 
         ArrayList<Integer> movableV = new ArrayList<>();
@@ -76,9 +73,11 @@ public class InitialSolution {
                 int maxM = allMdW.indexOf(maxMd) + 1;
                 for (scheme s : this.initScheme) {
                     int maxMid = s.r.path.indexOf(maxM);
+
                     if (maxMid > 0 && it.T[v][maxM] <= s.r.pathAT.get(maxMid) && (s.Q + it.q[v]<=it.W) && (it.P[v]*maxMd - it.d[v]*s.r.pathAT.get(maxMid) > 0)) {
                         boolean flag = true;
                         for (move m : s.mList) {
+
                             if (m.group.get(0) == maxM) {
                                 m.addcity(v,it);
                                 s.updateCust();
@@ -105,47 +104,107 @@ public class InitialSolution {
         }
         unUseV.removeAll(movableV);
 
-        if (!unUseV.isEmpty()) {
-            for (Integer uc : unUseV) {
-                if (uc < it.C2[0]) {
-                    if (k < it.K) {
-                        scheme initscheme = new scheme();
-                        route initR = new route();
-                        initR.addcity(0,it);
-                        initR.addcity(uc,it);
-                        initR.addcity(it.numN-1,it);
-                        initR.setRQ(it.q[uc]);
-                        initscheme.setR(initR);
-                        this.initScheme.add(initscheme);
-                        k += 1;
-                    }
-                    else {
-                        int sInd = -1;
-                        double minNewT = 10000;
-                        for (int i = 0; i < this.initScheme.size(); i++) {
-                            int lastC = this.initScheme.get(i).r.path.get(this.initScheme.get(i).r.path.size()-2);
-                            double lastT = this.initScheme.get(i).r.pathAT.get(this.initScheme.get(i).r.pathAT.size()-2);
-                            double newT = lastT + it.T[uc][lastC];
-                            if (newT < minNewT) {
-                                minNewT = newT;
-                                sInd = i;
-                            }
-                        }
-
-                        route newR = this.initScheme.get(sInd).r;
-                        newR.path.add(newR.path.size()-1, uc);
-                        newR.pathAT.add(newR.pathAT.size()-1, minNewT);
-                        newR.pathLT.add(newR.pathLT.size()-1, minNewT);
-                        newR.setRQ(newR.rQ+it.q[uc]);
-                        this.initScheme.get(sInd).setQ(newR.rQ);
-                        this.initScheme.get(sInd).setR(newR);
-                        this.initScheme.get(sInd).customers = new ArrayList<>(new LinkedHashSet<>(this.initScheme.get(sInd).customers));
-                    }
-                }
+        for (int customer : it.C1) {
+            if (unUseV.contains(customer) && !appendMandatoryCustomer(customer, it)) {
+                assignDedicatedRoute(customer, it);
             }
         }
     }
 
+    private boolean appendMandatoryCustomer(int customer, Instance it) {
+        int terminal = it.numN - 1;
+        double returnTravel = it.T[customer][terminal];
+        scheme best = null;
+        double bestArrival = Double.POSITIVE_INFINITY;
+
+        for (scheme candidate : this.initScheme) {
+            route path = candidate.r;
+            int lastIndex = path.path.size() - 2;
+            int lastStop = path.path.get(lastIndex);
+            double travel = it.T[lastStop][customer];
+            double arrival = path.pathLT.get(lastIndex) + travel;
+            if (candidate.Q + it.q[customer] <= it.W
+                    && travel < it.M && returnTravel < it.M
+                    && arrival + returnTravel <= it.Tmax && arrival < bestArrival) {
+                best = candidate;
+                bestArrival = arrival;
+            }
+        }
+        if (best == null) {
+            return false;
+        }
+
+        route path = best.r;
+        int terminalIndex = path.path.size() - 1;
+        path.path.add(terminalIndex, customer);
+        path.pathAT.add(terminalIndex, bestArrival);
+        path.pathLT.add(terminalIndex, bestArrival);
+        double returnTime = bestArrival + returnTravel;
+        path.pathAT.set(terminalIndex + 1, returnTime);
+        path.pathLT.set(terminalIndex + 1, returnTime);
+        path.setRQ(path.rQ + it.q[customer]);
+        best.setQ(best.Q + it.q[customer]);
+        best.customers.add(customer);
+        best.getProfit(it);
+        return true;
+    }
+
+    private void assignDedicatedRoute(int customer, Instance it) {
+        int terminal = it.numN - 1;
+        double arrival = it.T[0][customer];
+        double returnTravel = it.T[customer][terminal];
+        if (it.q[customer] > it.W || arrival >= it.M || returnTravel >= it.M
+                || arrival + returnTravel > it.Tmax) {
+            return;
+        }
+
+        int replacement = -1;
+        if (this.initScheme.size() >= it.K) {
+            double lowestProfit = Double.POSITIVE_INFINITY;
+            for (int index = 0; index < this.initScheme.size(); index++) {
+                scheme candidate = this.initScheme.get(index);
+                boolean servesMandatoryCustomer = false;
+                for (int mandatory : it.C1) {
+                    if (candidate.customers.contains(mandatory)) {
+                        servesMandatoryCustomer = true;
+                        break;
+                    }
+                }
+                if (!servesMandatoryCustomer) {
+                    double profit = candidate.getProfit(it);
+                    if (profit < lowestProfit) {
+                        lowestProfit = profit;
+                        replacement = index;
+                    }
+                }
+            }
+            if (replacement < 0) {
+                return;
+            }
+        }
+
+        route path = new route();
+        addStop(path, 0, 0.0);
+        addStop(path, customer, arrival);
+        addStop(path, terminal, arrival + returnTravel);
+        path.setRQ(it.q[customer]);
+        scheme dedicated = new scheme();
+        dedicated.setR(path);
+        dedicated.setQ(it.q[customer]);
+        dedicated.getProfit(it);
+
+        if (replacement >= 0) {
+            this.initScheme.set(replacement, dedicated);
+        } else {
+            this.initScheme.add(dedicated);
+        }
+    }
+
+    private void addStop(route path, int node, double arrival) {
+        path.path.add(node);
+        path.pathAT.add(arrival);
+        path.pathLT.add(arrival);
+    }
 
     public ArrayList<scheme> getScheme() {
         return this.initScheme;

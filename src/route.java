@@ -9,14 +9,13 @@ public class route implements Cloneable {
     public ArrayList<Double> pathAT;
     public ArrayList<Double> pathLT;
 
-    
     public route() {
         this.path = new ArrayList<Integer>();
         this.profitR = 0.0;
         this.pathAT = new ArrayList<Double>();
         this.pathLT = new ArrayList<Double>();
     }
-    
+
     public double getProfit(Instance it) {
         this.profitR=0.0;
         int i,jNode;
@@ -27,7 +26,7 @@ public class route implements Cloneable {
         }
         return this.profitR;
     }
-    
+
     public double getInspectR(Instance it) {
         int i,jNode;
         this.inspectR = it.ps;
@@ -38,7 +37,7 @@ public class route implements Cloneable {
         }
         return this.inspectR;
     }
-    
+
     public void updateLT(int ind, double LT, Instance it,scheme newS) {
         this.pathLT.set(ind,LT);
         ind++;
@@ -68,11 +67,11 @@ public class route implements Cloneable {
             }
         }
     }
-    
+
     public ArrayList<Integer> getpath() {
         return this.path;
     }
-    
+
     public void addcity(int city, Instance it) {
         this.path.add(city);
 
@@ -86,31 +85,31 @@ public class route implements Cloneable {
             this.pathLT.add(Time);
         }
     }
-    
+
     public void setInspectR(double c) {
         this.inspectR = c;
     }
-    
+
     public void setV(double a) {
         this.v = a;
     }
-    
+
     public double getV() {
         return this.v;
     }
-    
+
     public ArrayList<Double> getpathAT() {
         return this.pathAT;
     }
-    
+
     public ArrayList<Double> getpathLT() {
         return this.pathLT;
     }
-    
+
     public void setRQ(double q) {
         this.rQ = q;
     }
-    
+
     public route clone() throws CloneNotSupportedException {
         route route = (route) super.clone();
         route.profitR = this.profitR;

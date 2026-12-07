@@ -2,18 +2,49 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Instance {
+
     public double gap = 0.00000000001;
     public double M = 1E10;
     public int v = 1;
-    public int K = 6;
+    public int K = 2;
     public boolean isMovable = true;
     public int CGversion =2;
+
+    public int schemeMode = 2;
+    public boolean stopUseDominance = true;
+    public boolean stopUseLowerBound = true;
+    public boolean stopUseDelayAwareBound = true;
+    public boolean stopUseCapacityBound = true;
+
+    public boolean stopUseDecisionAwareBound = false;
+    public boolean stopUseReturnFeasibilityFilter = false;
+    public boolean stopUseSuffixBoundCache = false;
+    public int stopMaxSuffixCacheEntries = 4000;
+    public boolean stopUseAdaptiveBranchOrder = false;
+    public boolean stopUseTerminalStopShortcut = false;
+    public boolean stopUsePartialBound = true;
+    public boolean stopUseIntraStopDominance = false;
+    public boolean stopUseNonNegativeFilter = true;
+    public boolean stopUseHeuristicWarmStart = true;
+    public boolean stopVerifyCosts = false;
+    public boolean stopUseRoutePrecheck = true;
+    public int stopHeuristicPasses = 4;
+    public long stopMaxMemoEntries = 200000L;
+    public int stopMaxHeuristicColumns = 200;
+
+    public boolean enumerateAllPaths = false;
+    public boolean stopIncludeBareRoute = true;
+    public long stopTotalDPStates = 0;
+    public long stopTotalBoundPrunes = 0;
+    public long stopTotalDominancePrunes = 0;
+    public long stopTotalPartialPrunes = 0;
+    public long stopTotalTerminalShortcuts = 0;
+    public long stopTotalSuffixCacheHits = 0;
     public double emGAP = 0;
     public double C1rate = 0.2;
     public List<String[]> allNodeList;
@@ -53,11 +84,12 @@ public class Instance {
     public boolean overTime = false;
     public double[][] disMatrix;
     public int countPath = 0;
-    
+
     public void readData(String filePath) {
         File file = null;
         FileInputStream fileInputStream = null;
         StringBuilder sb = null;
+
         try {
             file = new File(filePath);
             fileInputStream = new FileInputStream(file);
@@ -68,24 +100,27 @@ public class Instance {
                 sb.append((char) len);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+
         } finally {
             try {
                 if (fileInputStream != null) {
                     fileInputStream.close();
                 }
             } catch (IOException e) {
-                e.printStackTrace();
+
             }
         }
 
         String[] data = sb.toString().split("\n");
+
         Pattern pattern = Pattern.compile("\\d+(\\.\\d+)?");
         Matcher matcher1 = pattern.matcher(data[data.length-1]);
+
         if (matcher1.find()){
             Tmax = Double.parseDouble(matcher1.group());
-            System.out.println("Tmax="+Tmax);
+
         }
+
         allNodeList = new ArrayList<String[]>();
         for (int i = 1; i < data.length-1; i++) {
             String[] tempData = data[i].split("\\s+");
@@ -100,9 +135,7 @@ public class Instance {
         C = java.util.stream.IntStream.rangeClosed(1, numN-2).toArray();
         C1 = java.util.stream.IntStream.rangeClosed(1, numC1).toArray();
         C2 = java.util.stream.IntStream.rangeClosed(numC1+1, numN-2).toArray();
-        System.out.println("C="+ Arrays.toString(C));
-        System.out.println("C1="+Arrays.toString(C1));
-        System.out.println("C2="+Arrays.toString(C2));
+
         Xcoord = new int[numN];
         Ycoord = new int[numN];
         P = new double[numN];
@@ -119,11 +152,14 @@ public class Instance {
             P_m[i] = Double.parseDouble(allNodeList.get(i)[3]);
             d[i] = Double.parseDouble(allNodeList.get(i)[5]);
         }
+
         for (double qv : q) {
             W += qv;
         }
         W = Math.round(1.5*W/K);
+
         T = new double[numN][numN];
+
         for (int i = 0; i < numN; i++) {
             for (int j = i; j < numN; j++) {
                 if (i != j) {
@@ -169,6 +205,7 @@ public class Instance {
                 }
             }
         } else {
+
             for (int i = 1; i < numN-1; i++) {
                 for (int j = i; j < numN-1; j++) {
                     if (i != j) {
@@ -194,10 +231,14 @@ public class Instance {
         for (int i = 1; i < numN-1; i++) {
             for (int j = 1; j < numN-1; j++) {
                 if (i != j) {
-                    if (P[j]*md[j][i] - T[j][i]*d[j] > 1e-7) {
+                    if (j < C2[0]) {
                         feaMove[i][j] = 1;
-                    } else if (P[j]*md[j][i] - T[j][i]*d[j] < -1e-7) {
-                        feaMove[i][j] = 0;
+                    } else {
+                        if (P[j]*md[j][i] - T[j][i]*d[j] > 1e-7) {
+                            feaMove[i][j] = 1;
+                        } else if (P[j]*md[j][i] - T[j][i]*d[j] < -1e-7) {
+                            feaMove[i][j] = 0;
+                        }
                     }
                 }
             }
@@ -205,13 +246,16 @@ public class Instance {
 
         rArc = new double[numN][numN];
         mArc = new double[numN][numN];
+
         for (int i = 0; i < P.length; i++) {
             totalP += P[i];
         }
 
         ubP = 0;
         for (int c : C) {
+
             double maxRP = P[c] - d[c]*T[0][c];
+
             double maxMP = 0;
             for (int m : C) {
                 double tempMP = P[c]*md[c][m] - d[c]*Math.max(T[0][m], T[c][m]);
@@ -219,11 +263,12 @@ public class Instance {
                     maxMP = tempMP;
                 }
             }
+
             ubP += Math.max(maxRP, maxMP);
         }
 
     }
-    
+
     public void setPS(double ps) {
         this.ps = ps;
     }

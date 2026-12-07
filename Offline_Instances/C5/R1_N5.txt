@@ -1,8 +1,7 @@
-StringID	x	y	profit	demand	delayRatio
-D0	35	35	0	0	0.0
-C1	57	68	15	15	0.163
-C2	41	49	10	10	0.109
-C3	15	30	26	26	0.283
-C4	28	18	26	26	0.283
-C5	20	26	9	9	0.098
-Tmax=138.0
+StringID	x	y	profit	demand
+D0	35	35	0	0
+C1	57	68	15	15
+C2	41	49	10	10
+C3	15	30	26	26
+C4	28	18	26	26
+C5	20	26	9	9

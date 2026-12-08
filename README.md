@@ -1,5 +1,5 @@
 # AVCCDP
-This repository includes the instances and source code used in our paper "Meals on Autonomous Wheels: Delivery with Vehicle-Customer Coordination".
+This repository includes the instances and code framework used in our paper "Meals on Autonomous Wheels: Delivery with Vehicle-Customer Coordination".
 
 With the rapid advancement of autonomous driving technology, autonomous meal delivery has emerged as a promising solution for efficient urban logistics. This paper studies the Autonomous Vehicle-Customer Coordination Delivery Problem (AVCCDP). Specifically, we introduce a vehicle-customer coordination mechanism in which autonomous vehicles serve as mobile lockers (secure, temporary pickup points). This mechanism enables flexible parking and guided customer movement to improve delivery efficiency while maintaining user convenience. Given the time-sensitive nature of meal delivery and the need to encourage customer movement, it is essential to jointly optimize delivery routes and customer movements. We formalize this challenge as a nondeterministic polynomial-time (NP)-hard problem. Furthermore, the AVCCDP provides a generalized framework that is applicable to both the order batching policy (OBP) and the order postponement policy (OPP).
 
@@ -12,8 +12,6 @@ The [repository](./repository) folder contains all data instances used in this r
   - x, y: Node coordinates.
   - profit: The maximum profit obtainable at this node.
   - demand: Node demand.
-  - delayRatio: Linear decay rate of profit with arrival time delay.
-  - Tmax: The latest time limit for the vehicle to return to the depot.
 
 ### (ii) Online Instances
 - To simulate real-world delivery scenarios, we generated 5 sets of online instances based on the order flow of recommended merchants on the Uber Eats homepage during peak hours. The order arrivals follow a Poisson process. Each set of instances covers one peak hour and is divided into 12 scheduling periods (5 minutes per period). To comprehensively examine the effectiveness of the coordination mechanism, we designed the following comparison dimensions under a rolling time horizon framework:
